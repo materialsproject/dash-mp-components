@@ -11,6 +11,28 @@ const packageNameSplit = packagejson.name.split('/');
 const packageNameWithoutScope = packageNameSplit[packageNameSplit.length - 1];
 dashLibraryName = packageNameWithoutScope.replace(/-/g, '_');
 
+const reactKeyPatchLoader = path.resolve(
+    __dirname,
+    'scripts/patch-react-list-keys.js'
+);
+const reactKeyPatchRules = [
+    {
+        entry: '@materialsproject/mp-react-components/dist/index.es.js',
+        version: /^0\.5\.3-rc\.1$/,
+        patches: 'mp-react',
+    },
+    {
+        entry: 'react-data-table-component/dist/index.cjs.js',
+        version: /^6\.11\.8$/,
+        patches: 'table',
+    },
+].map(({entry, version, patches}) => ({
+    test: resource =>
+        resource === path.resolve(__dirname, 'node_modules', entry),
+    descriptionData: {version},
+    use: {loader: reactKeyPatchLoader, options: {patches}},
+}));
+
 module.exports = (env, argv) => {
     let mode;
 
@@ -70,6 +92,7 @@ module.exports = (env, argv) => {
         externals,
         module: {
             rules: [
+                ...reactKeyPatchRules,
                 {
                     test: /\.(js|jsx)$/,
                     exclude: /node_modules/,

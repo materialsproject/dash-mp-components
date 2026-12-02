@@ -1,0 +1,3 @@
+# Webpack-generated Dash assets
+/dash_mp_components/*.js
+/dash_mp_components/*.js.map
